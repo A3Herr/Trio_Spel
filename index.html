@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>TRIO – getallen zoeken</title>
+
 <style>
     body {
         margin: 0;
@@ -31,14 +32,47 @@
         border-radius: 12px;
         box-shadow: 0 0 20px rgba(0,0,0,0.6);
         margin: auto;
-        max-width: 700px;
+        max-width: 900px;
     }
 
     .start-screen p {
-        max-width: 600px;
+        max-width: 700px;
         margin: 0.5rem auto 1.5rem auto;
         line-height: 1.5;
-        font-size: 1.1rem;
+        font-size: 1rem;
+    }
+
+    .start-illustration {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .start-illustration img {
+        width: clamp(80px, 12vw, 150px);
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+
+    .example-tiles {
+        display: flex;
+        gap: 10px;
+    }
+
+    .example-tile {
+        width: clamp(50px, 7vw, 80px);
+        height: clamp(50px, 7vw, 80px);
+        background: #e5e7eb;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(1.4rem, 2vw, 2.2rem);
+        font-weight: 700;
+        border-radius: 8px;
+        border: 4px solid #475569;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
 
     .start-options button {
@@ -64,7 +98,6 @@
         margin-top: 1rem;
     }
 
-    /* LINKERZIJDE: ROOSTER */
     .grid-wrapper {
         display: flex;
         justify-content: center;
@@ -75,13 +108,13 @@
     .grid {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
-        gap: 10px; /* MEER RUIMTE */
+        gap: 14px;
         background: #020617;
-        padding: 12px;
+        padding: 14px;
         border-radius: 10px;
         box-shadow: 0 0 15px rgba(0,0,0,0.5);
-        width: min(80vh, 80vw);   /* GROTER */
-        height: min(80vh, 80vw);  /* GROTER */
+        width: min(82vh, 82vw);
+        height: min(82vh, 82vw);
     }
 
     .tile {
@@ -92,12 +125,12 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: calc(min(80vh,80vw) / 14); /* GROTERE CIJFERS */
+        font-size: calc(min(82vh,82vw) / 13);
         font-weight: 700;
         border-radius: 8px;
         cursor: pointer;
         user-select: none;
-        border: 5px solid transparent; /* IETS DIKKER */
+        border: 5px solid transparent;
         transition: 0.1s;
     }
 
@@ -118,7 +151,6 @@
         box-shadow: 0 0 12px rgba(249,115,22,0.9);
     }
 
-    /* RECHTERZIJDE */
     .right-panel {
         width: 40%;
         display: flex;
@@ -126,19 +158,29 @@
         justify-content: space-between;
     }
 
+    .target-area {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
     .target-badge {
-        width: 140px;
-        height: 140px;
+        width: clamp(110px, 14vw, 150px);
+        height: clamp(110px, 14vw, 150px);
         border-radius: 50%;
         background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8);
         display: flex;
         align-items: center;
         justify-content: center;
         color: #0f172a;
-        font-size: 2.8rem;
+        font-size: clamp(2rem, 3vw, 3rem);
         font-weight: 700;
         box-shadow: 0 0 20px rgba(56,189,248,0.6);
-        margin-bottom: 1rem;
+    }
+
+    .target-area img {
+        width: clamp(80px, 10vw, 130px);
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
     }
 
     .message {
@@ -172,7 +214,6 @@
         font-weight: 600;
     }
 
-    /* SCHIJFJES */
     .disk-row {
         display: flex;
         gap: 0.4rem;
@@ -205,27 +246,103 @@
         opacity: 0.9;
     }
 
-    .disk-icon {
-        font-size: 0.9rem;
-        margin-right: 3px;
+    /* EINDSCHERM NIEUW */
+    .end-wrapper {
+        margin: 2rem auto;
+        width: 90%;
+        max-width: 700px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .coin-stack {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 6px;
+        align-items: center;
+    }
+
+    /* 3D cartoon munten */
+    .coin-side {
+        width: 60px;
+        height: 26px;
+        background: gold;
+        border-radius: 50%;
+        border: 3px solid #b45309;
+        box-shadow:
+            inset 0 4px 6px rgba(255,255,255,0.4),
+            inset 0 -4px 6px rgba(0,0,0,0.3),
+            0 4px 8px rgba(0,0,0,0.5);
+    }
+
+    .coin-side.green {
+        background: #4ade80;
+        border-color: #15803d;
+    }
+
+    .coin-side.red {
+        background: #ef4444;
+        border-color: #7f1d1d;
+    }
+
+    #endFigure {
+        width: clamp(120px, 18vw, 180px);
+        filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+
+    .play-again {
+        margin-top: 2rem;
+        padding: 1rem 2rem;
+        background: #38bdf8;
+        color: #0f172a;
+        border: 4px solid #0ea5e9;
+        border-radius: 20px;
+        font-size: 1.4rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .play-again:hover {
+        background: #7dd3fc;
+    }
+
+    .copyright {
+        font-size: 0.75rem;
+        opacity: 0.6;
+        margin-top: 2rem;
     }
 </style>
 </head>
+
 <body>
 <div class="container">
 
+    <!-- STARTPAGINA -->
     <div class="start-screen" id="startScreen">
         <h1>TRIO – drie cijfers, één doelgetal</h1>
 
         <p>
-            In dit spel zoek je <strong>drie cijfers die op een rij liggen</strong>  
+            Zoek <strong>drie opeenvolgende cijfers</strong> op een rij  
             – horizontaal, verticaal of diagonaal.  
-            <br><br>
-            De <strong>eerste twee cijfers vermenigvuldig je</strong>.  
-            Het <strong>derde cijfer tel je erbij op</strong> of <strong>trek je eraf</strong>.  
-            <br><br>
-            Zo vorm je een getal.  
-            Zie jij ergens drie cijfers die samen het getal maken dat in de blauwe schijf staat?
+            Vermenigvuldig de eerste twee cijfers.  
+            Tel het derde cijfer erbij op of trek het eraf.
+        </p>
+
+        <div class="start-illustration">
+            <img src="uki_denkend.png" alt="Uki denkend">
+            <div class="example-tiles">
+                <div class="example-tile" style="border-color:#4c1d95;">5</div>
+                <div class="example-tile" style="border-color:#7f1d1d;">4</div>
+                <div class="example-tile" style="border-color:#14532d;">7</div>
+            </div>
+        </div>
+
+        <p>
+            Voorbeeld:<br>
+            5 × 4 + 7 = 27, <strong>of</strong> 5 × 4 − 7 = 13.<br>
+            Je mag dus zelf kiezen of je <strong>+</strong> of <strong>−</strong> gebruikt.
         </p>
 
         <h3>Hoeveel getallen wil je zoeken?</h3>
@@ -234,8 +351,13 @@
             <button onclick="startGame(10)">10 getallen</button>
             <button onclick="startGame(20)">20 getallen</button>
         </div>
+
+        <p class="copyright">
+            Illustraties afkomstig van externe bronnen — gebruikt voor niet‑commercieel, educatief gebruik.
+        </p>
     </div>
 
+    <!-- SPELPAGINA -->
     <div class="game" id="game">
 
         <div class="grid-wrapper">
@@ -243,7 +365,11 @@
         </div>
 
         <div class="right-panel">
-            <div class="target-badge" id="targetBadge">0</div>
+
+            <div class="target-area">
+                <div class="target-badge" id="targetBadge">0</div>
+                <img src="uki_zittend.png" alt="Uki zittend">
+            </div>
 
             <div class="message" id="message">
                 Zoek drie opeenvolgende cijfers op een rij die het doelgetal vormen.
@@ -263,16 +389,29 @@
 
     </div>
 
+    <!-- EINDSCHERM -->
     <div class="end-screen" id="endScreen" style="display:none;">
         <h1 id="endTitle"></h1>
         <p id="finalScore"></p>
-        <button onclick="location.reload()">Nog een keer spelen</button>
+
+        <div class="end-wrapper">
+            <div class="coin-stack" id="leftCoins"></div>
+
+            <img src="eekhoorn.png" id="endFigure" alt="Figuur">
+
+            <div class="coin-stack" id="rightCoins"></div>
+        </div>
+
+        <button class="play-again" onclick="location.reload()">Nog een spel</button>
+
+        <p class="copyright">
+            Illustraties afkomstig van externe bronnen — gebruikt voor niet‑commercieel, educatief gebruik.
+        </p>
     </div>
 
 </div>
 
 <script>
-/* --- VARIABELEN --- */
 const gridSize = 7;
 const gridElement = document.getElementById('grid');
 const targetBadge = document.getElementById('targetBadge');
@@ -290,7 +429,6 @@ let currentIndex = 0;
 let currentTarget = null;
 let foundCount = 0;
 
-/* Rustige randkleuren */
 const borders = {
     1: "#6b7280",
     2: "#475569",
@@ -303,11 +441,10 @@ const borders = {
     9: "#3f3f46"
 };
 
-/* --- HULPFUNCTIES --- */
 function addDisk(target, type) {
     const d = document.createElement('div');
     d.className = 'disk ' + (type === 'found' ? 'found' : 'missed');
-    d.innerHTML = `<span class="disk-icon">${type === 'found' ? '🟢' : '🔴'}</span>${target}`;
+    d.textContent = target;
     if (type === 'found') foundRow.appendChild(d);
     else missedRow.appendChild(d);
 }
@@ -396,12 +533,18 @@ function getTileValue(tile) {
 function areConsecutiveInLine(tiles) {
     const coords = tiles.map(t => ({ r: +t.dataset.row, c: +t.dataset.col }));
     coords.sort((a, b) => a.r - b.r || a.c - b.c);
+
     const dr1 = coords[1].r - coords[0].r;
     const dc1 = coords[1].c - coords[0].c;
     const dr2 = coords[2].r - coords[1].r;
     const dc2 = coords[2].c - coords[1].c;
+
     const sameStep = dr1 === dr2 && dc1 === dc2;
-    const allowed = Math.abs(dr1) <= 1 && Math.abs(dc1) <= 1 && !(dr1 === 0 && dc1 === 0);
+    const allowed =
+        Math.abs(dr1) <= 1 &&
+        Math.abs(dc1) <= 1 &&
+        !(dr1 === 0 && dc1 === 0);
+
     return sameStep && allowed;
 }
 
@@ -515,14 +658,45 @@ function endGame() {
 
     const helft = totalTargets / 2;
 
-    if (foundCount >= helft) {
+    if (foundCount > helft) {
         endTitle.textContent = 'Proficiat!';
         finalScore.textContent =
-            `Proficiat. Je vond ${foundCount} van de ${totalTargets} gezochte getallen.`;
+            `Je vond ${foundCount} van de ${totalTargets} getallen.`;
+    } else if (foundCount === helft) {
+        endTitle.textContent = 'Mooi midden!';
+        finalScore.textContent =
+            `Je vond precies de helft: ${foundCount} van de ${totalTargets} getallen.`;
     } else {
         endTitle.textContent = 'Goed geprobeerd!';
         finalScore.textContent =
-            `Je vond ${foundCount} van de ${totalTargets} gezochte getallen. Volgende keer doe je zeker beter!`;
+            `Je vond ${foundCount} van de ${totalTargets} getallen. Volgende keer lukt het zeker!`;
+    }
+
+    let figure = "eekhoorn.png";
+    if (foundCount < helft) {
+        figure = "egel.png";
+    } else if (foundCount === helft) {
+        figure = "uki_denkend.png";
+    }
+    document.getElementById('endFigure').src = figure;
+
+    const leftCoins = document.getElementById('leftCoins');
+    const rightCoins = document.getElementById('rightCoins');
+
+    leftCoins.innerHTML = '';
+    rightCoins.innerHTML = '';
+
+    for (let i = 0; i < foundCount; i++) {
+        const coin = document.createElement('div');
+        coin.className = 'coin-side green';
+        leftCoins.appendChild(coin);
+    }
+
+    const missed = totalTargets - foundCount;
+    for (let i = 0; i < missed; i++) {
+        const coin = document.createElement('div');
+        coin.className = 'coin-side red';
+        rightCoins.appendChild(coin);
     }
 }
 </script>
