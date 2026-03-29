@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>TRIO – getallen zoeken</title>
+<style>
+    body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #111827;
+        color: #e5e7eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .container {
+        width: 95vw;
+        max-width: 1400px;
+        min-height: 90vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* START- EN EINDSCHERM */
+    .start-screen, .end-screen {
+        text-align: center;
+        padding: 2rem;
+        background: #020617;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.6);
+        margin: auto;
+        max-width: 700px;
+    }
+
+    .start-screen p {
+        max-width: 600px;
+        margin: 0.5rem auto 1.5rem auto;
+        line-height: 1.5;
+        font-size: 1.1rem;
+    }
+
+    .start-options button {
+        margin: 0.5rem;
+        padding: 0.7rem 1.4rem;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        background: #4b5563;
+        color: #e5e7eb;
+        font-size: 1rem;
+    }
+
+    .start-options button:hover {
+        background: #6b7280;
+    }
+
+    /* SPEL LAYOUT */
+    .game {
+        display: none;
+        flex-direction: row;
+        gap: 2rem;
+        margin-top: 1rem;
+    }
+
+    /* LINKERZIJDE: ROOSTER */
+    .grid-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex: 1;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px; /* MEER RUIMTE */
+        background: #020617;
+        padding: 12px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        width: min(80vh, 80vw);   /* GROTER */
+        height: min(80vh, 80vw);  /* GROTER */
+    }
+
+    .tile {
+        width: 100%;
+        height: 100%;
+        background: #e5e7eb;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: calc(min(80vh,80vw) / 14); /* GROTERE CIJFERS */
+        font-weight: 700;
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+        border: 5px solid transparent; /* IETS DIKKER */
+        transition: 0.1s;
+    }
+
+    .tile:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .tile.selected {
+        background: #22c55e;
+        color: #022c22;
+        box-shadow: 0 0 10px rgba(34,197,94,0.8);
+    }
+
+    .tile.hint {
+        background: #f97316;
+        color: #111827;
+        box-shadow: 0 0 12px rgba(249,115,22,0.9);
+    }
+
+    /* RECHTERZIJDE */
+    .right-panel {
+        width: 40%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .target-badge {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #0f172a;
+        font-size: 2.8rem;
+        font-weight: 700;
+        box-shadow: 0 0 20px rgba(56,189,248,0.6);
+        margin-bottom: 1rem;
+    }
+
+    .message {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        min-height: 80px;
+    }
+
+    .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        align-items: flex-start;
+    }
+
+    .buttons button {
+        padding: 0.7rem 1.6rem;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .btn-yes { background: #22c55e; color: #022c22; }
+    .btn-no { background: #ef4444; color: #fef2f2; }
+    .btn-next { background: #38bdf8; color: #0f172a; }
+
+    .highlight {
+        color: #38bdf8;
+        font-weight: 600;
+    }
+
+    /* SCHIJFJES */
+    .disk-row {
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.8rem;
+    }
+
+    .disk {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #1e293b;
+        color: #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.2rem;
+        opacity: 0.45;
+        border: 2px solid #475569;
+    }
+
+    .disk.found {
+        border-color: #4ade80;
+        opacity: 0.9;
+    }
+
+    .disk.missed {
+        border-color: #f87171;
+        opacity: 0.9;
+    }
+
+    .disk-icon {
+        font-size: 0.9rem;
+        margin-right: 3px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div class="start-screen" id="startScreen">
+        <h1>TRIO – drie cijfers, één doelgetal</h1>
+
+        <p>
+            In dit spel zoek je <strong>drie cijfers die op een rij liggen</strong>  
+            – horizontaal, verticaal of diagonaal.  
+            <br><br>
+            De <strong>eerste twee cijfers vermenigvuldig je</strong>.  
+            Het <strong>derde cijfer tel je erbij op</strong> of <strong>trek je eraf</strong>.  
+            <br><br>
+            Zo vorm je een getal.  
+            Zie jij ergens drie cijfers die samen het getal maken dat in de blauwe schijf staat?
+        </p>
+
+        <h3>Hoeveel getallen wil je zoeken?</h3>
+        <div class="start-options">
+            <button onclick="startGame(5)">5 getallen</button>
+            <button onclick="startGame(10)">10 getallen</button>
+            <button onclick="startGame(20)">20 getallen</button>
+        </div>
+    </div>
+
+    <div class="game" id="game">
+
+        <div class="grid-wrapper">
+            <div class="grid" id="grid"></div>
+        </div>
+
+        <div class="right-panel">
+            <div class="target-badge" id="targetBadge">0</div>
+
+            <div class="message" id="message">
+                Zoek drie opeenvolgende cijfers op een rij die het doelgetal vormen.
+            </div>
+
+            <div class="buttons" id="buttonBox">
+                <button class="btn-yes" id="btnYes">Ja, ik zie het getal</button>
+                <button class="btn-no" id="btnNo">Neen, ik vind het getal niet</button>
+            </div>
+
+            <div>
+                <div class="disk-row" id="foundRow"></div>
+                <div class="disk-row" id="missedRow"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="end-screen" id="endScreen" style="display:none;">
+        <h1 id="endTitle"></h1>
+        <p id="finalScore"></p>
+        <button onclick="location.reload()">Nog een keer spelen</button>
+    </div>
+
+</div>
+
+<script>
+/* --- VARIABELEN --- */
+const gridSize = 7;
+const gridElement = document.getElementById('grid');
+const targetBadge = document.getElementById('targetBadge');
+const messageEl = document.getElementById('message');
+const buttonBox = document.getElementById('buttonBox');
+const foundRow = document.getElementById('foundRow');
+const missedRow = document.getElementById('missedRow');
+
+let digitsGrid = [];
+let selecting = false;
+let selectedTiles = [];
+let totalTargets = 0;
+let targets = [];
+let currentIndex = 0;
+let currentTarget = null;
+let foundCount = 0;
+
+/* Rustige randkleuren */
+const borders = {
+    1: "#6b7280",
+    2: "#475569",
+    3: "#78350f",
+    4: "#7f1d1d",
+    5: "#4c1d95",
+    6: "#1e3a8a",
+    7: "#14532d",
+    8: "#164e63",
+    9: "#3f3f46"
+};
+
+/* --- HULPFUNCTIES --- */
+function addDisk(target, type) {
+    const d = document.createElement('div');
+    d.className = 'disk ' + (type === 'found' ? 'found' : 'missed');
+    d.innerHTML = `<span class="disk-icon">${type === 'found' ? '🟢' : '🔴'}</span>${target}`;
+    if (type === 'found') foundRow.appendChild(d);
+    else missedRow.appendChild(d);
+}
+
+function startGame(n) {
+    totalTargets = n;
+    foundCount = 0;
+    targets = generateDistinctTargets(n);
+    currentIndex = 0;
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('game').style.display = 'flex';
+    initGrid();
+    loadNextTarget();
+}
+
+function generateDistinctTargets(n) {
+    const set = new Set();
+    while (set.size < n) set.add(Math.floor(Math.random() * 51));
+    return [...set];
+}
+
+function initGrid() {
+    digitsGrid = [];
+    gridElement.innerHTML = '';
+    for (let r = 0; r < gridSize; r++) {
+        const row = [];
+        for (let c = 0; c < gridSize; c++) {
+            const val = Math.floor(Math.random() * 9) + 1;
+            row.push(val);
+            const tile = document.createElement('div');
+            tile.className = 'tile';
+            tile.textContent = val;
+            tile.style.borderColor = borders[val];
+            tile.dataset.row = r;
+            tile.dataset.col = c;
+            tile.onclick = () => onTileClick(tile);
+            gridElement.appendChild(tile);
+        }
+        digitsGrid.push(row);
+    }
+}
+
+function onTileClick(tile) {
+    if (!selecting) return;
+    if (tile.classList.contains('hint')) return;
+    if (tile.classList.contains('selected')) {
+        tile.classList.remove('selected');
+        selectedTiles = selectedTiles.filter(t => t !== tile);
+        return;
+    }
+    if (selectedTiles.length >= 3) return;
+    tile.classList.add('selected');
+    selectedTiles.push(tile);
+    if (selectedTiles.length === 3) checkSelection();
+}
+
+function loadNextTarget() {
+    clearSelectionAndHints();
+    if (currentIndex >= totalTargets) return endGame();
+    currentTarget = targets[currentIndex];
+    targetBadge.textContent = currentTarget;
+    messageEl.textContent = 'Zoek drie opeenvolgende cijfers op een rij die het doelgetal vormen.';
+    selecting = false;
+
+    buttonBox.innerHTML = `
+        <button class="btn-yes" id="btnYes">Ja, ik zie het getal</button>
+        <button class="btn-no" id="btnNo">Neen, ik vind het getal niet</button>
+    `;
+    document.getElementById('btnYes').onclick = () => {
+        selecting = true;
+        clearSelectionAndHints();
+        messageEl.textContent = 'Klik drie opeenvolgende cijfers aan.';
+    };
+    document.getElementById('btnNo').onclick = () => revealOrExplain();
+}
+
+function clearSelectionAndHints() {
+    selectedTiles = [];
+    document.querySelectorAll('.tile').forEach(t => t.classList.remove('selected', 'hint'));
+}
+
+function getTileValue(tile) {
+    return digitsGrid[tile.dataset.row][tile.dataset.col];
+}
+
+function areConsecutiveInLine(tiles) {
+    const coords = tiles.map(t => ({ r: +t.dataset.row, c: +t.dataset.col }));
+    coords.sort((a, b) => a.r - b.r || a.c - b.c);
+    const dr1 = coords[1].r - coords[0].r;
+    const dc1 = coords[1].c - coords[0].c;
+    const dr2 = coords[2].r - coords[1].r;
+    const dc2 = coords[2].c - coords[1].c;
+    const sameStep = dr1 === dr2 && dc1 === dc2;
+    const allowed = Math.abs(dr1) <= 1 && Math.abs(dc1) <= 1 && !(dr1 === 0 && dc1 === 0);
+    return sameStep && allowed;
+}
+
+function checkSelection() {
+    const [t1, t2, t3] = selectedTiles;
+    const a = getTileValue(t1), b = getTileValue(t2), c = getTileValue(t3);
+    const prod = a * b;
+    const plus = prod + c;
+    const minus = prod - c;
+    const lineOK = areConsecutiveInLine(selectedTiles);
+    const valueOK = (plus === currentTarget || minus === currentTarget);
+
+    if (lineOK && valueOK) {
+        foundCount++;
+        addDisk(currentTarget, "found");
+
+        const usePlus = (plus === currentTarget);
+        const sign = usePlus ? "+" : "−";
+        const result = usePlus ? plus : minus;
+
+        messageEl.innerHTML =
+            `Top! Inderdaad: <span class="highlight">${a} × ${b} ${sign} ${c} = ${result}</span>`;
+
+        selecting = false;
+        buttonBox.innerHTML =
+            `<button class="btn-next" onclick="nextTarget()">Volgende</button>`;
+    } else {
+        const retry = confirm("Dit is niet correct. Nog een poging?");
+        if (!retry) revealOrExplain();
+        else {
+            clearSelectionAndHints();
+            selecting = true;
+            messageEl.textContent = 'Probeer opnieuw drie opeenvolgende cijfers op een rij te kiezen.';
+        }
+    }
+}
+
+function nextTarget() {
+    currentIndex++;
+    loadNextTarget();
+}
+
+function findAnyTrioForTarget(target) {
+    const dirs = [
+        { dr: 0, dc: 1 }, { dr: 1, dc: 0 }, { dr: 1, dc: 1 }, { dr: 1, dc: -1 },
+        { dr: 0, dc: -1 }, { dr: -1, dc: 0 }, { dr: -1, dc: -1 }, { dr: -1, dc: 1 }
+    ];
+    for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+            for (const d of dirs) {
+                const r2 = r + d.dr, c2 = c + d.dc;
+                const r3 = r + 2 * d.dr, c3 = c + 2 * d.dc;
+                if (r3 < 0 || r3 >= gridSize || c3 < 0 || c3 >= gridSize) continue;
+                const a = digitsGrid[r][c];
+                const b = digitsGrid[r2][c2];
+                const cVal = digitsGrid[r3][c3];
+                const prod = a * b;
+                if (prod + cVal === target || prod - cVal === target) {
+                    return [
+                        { r, c },
+                        { r: r2, c: c2 },
+                        { r: r3, c: c3 },
+                        { a, b, cVal, plus: (prod + cVal === target) }
+                    ];
+                }
+            }
+        }
+    }
+    return null;
+}
+
+function revealOrExplain() {
+    clearSelectionAndHints();
+    const trio = findAnyTrioForTarget(currentTarget);
+
+    if (trio) {
+        const [p1, p2, p3, info] = trio;
+        document.querySelectorAll('.tile').forEach(t => {
+            const r = +t.dataset.row, c = +t.dataset.col;
+            if ((r === p1.r && c === p1.c) ||
+                (r === p2.r && c === p2.c) ||
+                (r === p3.r && c === p3.c)) {
+                t.classList.add('hint');
+            }
+        });
+        const sign = info.plus ? "+" : "−";
+        const result = info.plus
+            ? info.a * info.b + info.cVal
+            : info.a * info.b - info.cVal;
+
+        messageEl.innerHTML =
+            `Een mogelijke TRIO is: <span class="highlight">${info.a} × ${info.b} ${sign} ${info.cVal} = ${result}</span>`;
+    } else {
+        messageEl.innerHTML =
+            `Er bestaat <span class="highlight">geen</span> TRIO voor ${currentTarget}.`;
+    }
+
+    addDisk(currentTarget, "missed");
+
+    buttonBox.innerHTML =
+        `<button class="btn-next" onclick="nextTarget()">Volgende</button>`;
+}
+
+function endGame() {
+    document.getElementById('game').style.display = 'none';
+    const end = document.getElementById('endScreen');
+    end.style.display = 'block';
+
+    const endTitle = document.getElementById('endTitle');
+    const finalScore = document.getElementById('finalScore');
+
+    const helft = totalTargets / 2;
+
+    if (foundCount >= helft) {
+        endTitle.textContent = 'Proficiat!';
+        finalScore.textContent =
+            `Proficiat. Je vond ${foundCount} van de ${totalTargets} gezochte getallen.`;
+    } else {
+        endTitle.textContent = 'Goed geprobeerd!';
+        finalScore.textContent =
+            `Je vond ${foundCount} van de ${totalTargets} gezochte getallen. Volgende keer doe je zeker beter!`;
+    }
+}
+</script>
+
+</body>
+</html>
